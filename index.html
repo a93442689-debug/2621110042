@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>아자아자! (AjaAja) - 개인 맞춤형 동기부여 플랫폼</title>
+    
+    <!-- 깃허브 배포 및 SNS 공유를 위한 Open Graph 메타 태그 -->
+    <meta name="description" content="나이와 소속(학생, 취준생, 공시생, 직장인, 사업가, 프리랜서)에 맞는 최적의 동기부여 명언과 일일 미션을 제공하는 멘탈 헬스케어 플랫폼">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="아자아자! (AjaAja)">
+    <meta property="og:description" content="지치지 않는 나만의 동기부여 비서! 나이와 소속에 최적화된 마인드셋 멘토링">
+    <meta property="og:image" content="https://images.unsplash.com/photo-1519834785169-98be25ec3f84?auto=format&fit=crop&w=1200&q=80">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="theme-color" content="#0f172a">
+
+    <!-- Tailwind CSS (정적 호스팅 환경에 최적화된 로딩) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@0.344.0/dist/umd/lucide.min.js"></script>
+    
+    <!-- Google Fonts (Noto Sans KR) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #0f172a;
+            color: #f1f5f9;
+        }
+        .gradient-text {
+            background: linear-gradient(135deg, #ff6b6b, #ff8e53, #ff4e50, #f9d423);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .gradient-btn {
+            background: linear-gradient(135deg, #ff6b6b, #ff8e53);
+            transition: all 0.3s ease;
+        }
+        .gradient-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(255, 107, 107, 0.3);
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: rgba(30, 41, 59, 0.5);
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(255, 107, 107, 0.4);
+            border-radius: 4px;
+        }
+        /* 깃허브 배포 시 모바일 모드에서의 부드러운 하단 안전영역 확보 */
+        @supports (padding-bottom: env(safe-area-inset-bottom)) {
+            .safe-bottom {
+                padding-bottom: calc(env(safe-area-inset-bottom) + 1rem);
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-orange-500/30 selection:text-orange-200">
+
+    <!-- 메인 네비게이션 헤더 -->
+    <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur-md sticky top-0 z-50 transition-all">
+        <div class="max-w-md mx-auto px-4 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-2 cursor-pointer" onclick="goHome()">
+                <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-orange-500 to-pink-500 flex items-center justify-center text-white font-black text-sm tracking-tight shadow-lg shadow-orange-500/20">
+                    아자
+                </div>
+                <span class="text-xl font-black tracking-wider bg-gradient-to-r from-orange-400 to-pink-500 bg-clip-text text-transparent">아자아자!</span>
+            </div>
+            
+            <div class="flex items-center gap-3">
+                <button onclick="openSettingsModal()" class="p-2 hover:bg-slate-800 rounded-full transition-colors relative" title="내 설정 변경">
+                    <i data-lucide="sliders" class="w-5 h-5 text-slate-300"></i>
+                </button>
+                <button onclick="showBookmarks()" class="p-2 hover:bg-slate-800 rounded-full transition-colors" title="저장한 명언">
+                    <i data-lucide="bookmark" class="w-5 h-5 text-slate-300"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 메인 컨텐츠 영역 -->
+    <main class="flex-grow max-w-md w-full mx-auto px-4 py-6">
+        
+        <!-- [1] 온보딩 설정 화면 (최초 진입 시 또는 재설정 시 노출) -->
+        <div id="onboarding-view" class="hidden space-y-8 py-4">
+            <div class="text-center space-y-3">
+                <div class="inline-block px-3 py-1 bg-orange-500/10 text-orange-400 rounded-full text-xs font-bold tracking-widest uppercase">My Motivation Flow</div>
+                <h2 class="text-3xl font-extrabold tracking-tight">지치지 않는 불꽃,<br><span class="gradient-text">아자아자!</span>와 함께해요</h2>
+                <p class="text-sm text-slate-400">당신의 나이와 소속을 알려주시면,<br>오늘 하루를 가득 채울 맞춤형 동기부여를 찾아드릴게요.</p>
+            </div>
+
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-6 shadow-xl">
+                <!-- 나이 입력 -->
+                <div class="space-y-2">
+                    <label class="block text-sm font-semibold text-slate-300 flex items-center gap-1.5">
+                        <i data-lucide="smile" class="w-4 h-4 text-orange-400"></i> 당신의 나이대는 어떻게 되나요?
+                    </label>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button type="button" onclick="selectAge('10')" class="age-btn py-3 px-2 rounded-xl border border-slate-800 bg-slate-950 text-slate-400 hover:border-orange-500/40 text-sm font-medium transition-all">10대</button>
+                        <button type="button" onclick="selectAge('20')" class="age-btn py-3 px-2 rounded-xl border border-slate-800 bg-slate-950 text-slate-400 hover:border-orange-500/40 text-sm font-medium transition-all">20대</button>
+                        <button type="button" onclick="selectAge('30')" class="age-btn py-3 px-2 rounded-xl border border-slate-800 bg-slate-950 text-slate-400 hover:border-orange-500/40 text-sm font-medium transition-all">30대</button>
+                        <button type="button" onclick="selectAge('40')" class="age-btn py-3 px-2 rounded-xl border border-slate-800 bg-slate-950 text-slate-400 hover:border-orange-500/40 text-sm font-medium transition-all">40대</button>
+                        <button type="button" onclick="selectAge('50')" class="age-btn py-3 px-2 rounded-xl border border-slate-800 bg-slate-950 text-slate-400 hover:border-orange-500/40 text-sm font-medium transition-all">50대</button>
+                        <button type="button" onclick="selectAge('60+')" class="age-btn py-3 px-2 rounded-xl border border-slate-800 bg-slate-950 text-slate-400 hover:border-orange-500/40 text-sm font-medium transition-all">60대 이상</button>
+                    </div>
+                </div>
+
+                <!-- 소속 입력 -->
+                <div class="space-y-2">
+                    <label class="block text-sm font-semibold text-slate-300 flex items-center gap-1.5">
+                        <i data-lucide="briefcase" class="w-4 h-4 text-pink-400"></i> 현재 어떤 소속에 몸담고 계신가요?
+                    </label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" onclick="selectOccupation('student')" class="occ-btn py-3 px-3 rounded-xl border border-slate-800 bg-slate-950 text-slate-400 hover:border-pink-500/40 text-sm font-medium transition-all flex items-center justify-center gap-1.5">👨‍🎓 학생</button>
+                        <button type="button" onclick="selectOccupation('jobseeker')" class="occ-btn py-3 px-3 rounded-xl border border-slate-800 bg-slate-950 text-slate-400 hover:border-pink-500/40 text-sm font-medium transition-all flex items-center justify-center gap-1.5">💼 취준생</button>
+                        <button type="button" onclick="selectOccupation('examPrep')" class="occ-btn py-3 px-3 rounded-xl border border-slate-800 bg-slate-950 text-slate-400 hover:border-pink-500/40 text-sm font-medium transition-all flex items-center justify-center gap-1.5">📝 공시생 (수험생)</button>
+                        <button type="button" onclick="selectOccupation('employee')" class="occ-btn py-3 px-3 rounded-xl border border-slate-800 bg-slate-950 text-slate-400 hover:border-pink-500/40 text-sm font-medium transition-all flex items-center justify-center gap-1.5">🏢 직장인</button>
+                        <button type="button" onclick="selectOccupation('entrepreneur')" class="occ-btn py-3 px-3 rounded-xl border border-slate-800 bg-slate-950 text-slate-400 hover:border-pink-500/40 text-sm font-medium transition-all flex items-center justify-center gap-1.5">🚀 사업가</button>
+                        <button type="button" onclick="selectOccupation('freelancer')" class="occ-btn py-3 px-3 rounded-xl border border-slate-800 bg-slate-950 text-slate-400 hover:border-pink-500/40 text-sm font-medium transition-all flex items-center justify-center gap-1.5">🎨 프리랜서 / 기타</button>
+                    </div>
+                </div>
+
+                <!-- 이름 입력 -->
+                <div class="space-y-2">
+                    <label class="block text-sm font-semibold text-slate-300 flex items-center gap-1.5">
+                        <i data-lucide="user" class="w-4 h-4 text-yellow-400"></i> 본인의 닉네임이나 이름을 알려주세요
+                    </label>
+                    <input type="text" id="username-input" placeholder="아자맨 (미입력시 무명)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-slate-100 placeholder:text-slate-600 focus:outline-none focus:border-orange-500 text-sm transition-colors">
+                </div>
+
+                <button onclick="saveUserProfile()" class="w-full py-4 rounded-xl font-bold text-white gradient-btn flex items-center justify-center gap-2 shadow-lg">
+                    <span>나의 동기부여 시작하기</span>
+                    <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- [2] 개인화 동기부여 홈 화면 -->
+        <div id="home-view" class="hidden space-y-6">
+            <!-- 유저 그리팅 카드 -->
+            <div class="bg-gradient-to-r from-slate-900 to-slate-800 border border-slate-800 rounded-2xl p-5 flex items-center justify-between">
+                <div>
+                    <h3 class="text-lg font-bold text-slate-100"><span id="user-display-name" class="text-orange-400 font-extrabold"></span>님, 환영합니다!</h3>
+                    <p class="text-xs text-slate-400 mt-1"><span id="user-display-tag" class="text-pink-400 font-medium"></span>에 맞는 최고의 명언들을 준비했어요.</p>
+                </div>
+                <div class="w-12 h-12 rounded-full bg-slate-800/80 border border-slate-700 flex items-center justify-center text-xl shadow-inner">
+                    ✨
+                </div>
+            </div>
+
+            <!-- 오늘의 메인 동기부여 명언 카드 -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl relative overflow-hidden group">
+                <div class="absolute top-0 right-0 p-4">
+                    <span id="quote-category-tag" class="text-[10px] uppercase font-bold tracking-widest text-orange-400 bg-orange-400/10 px-2 py-1 rounded">도전과 용기</span>
+                </div>
+                <i data-lucide="quote" class="w-10 h-10 text-slate-800/80 absolute top-4 left-4 -z-10"></i>
+
+                <!-- 명언 내용 -->
+                <div class="space-y-6 pt-4">
+                    <div class="space-y-4">
+                        <p id="quote-text" class="text-xl md:text-2xl font-black leading-relaxed tracking-wide text-slate-100 select-all"></p>
+                        <p id="quote-author" class="text-sm font-semibold text-slate-400 flex items-center gap-1.5 justify-end">
+                            — <span>에디슨</span>
+                        </p>
+                    </div>
+
+                    <!-- AI 맞춤 조언 / 상황에 대입 -->
+                    <div class="bg-slate-950/60 p-4 rounded-xl border border-slate-800/80">
+                        <div class="flex items-center gap-1.5 text-xs font-bold text-orange-400 mb-1">
+                            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                            <span id="quote-custom-advice-title">소속 맞춤 해설</span>
+                        </div>
+                        <p id="quote-custom-advice" class="text-xs text-slate-300 leading-relaxed"></p>
+                    </div>
+
+                    <!-- 컨트롤 패널 -->
+                    <div class="flex items-center justify-between pt-2 border-t border-slate-800">
+                        <div class="flex items-center gap-2">
+                            <!-- TTS 오디오 재생 버튼 -->
+                            <button id="tts-btn" onclick="speakCurrentQuote()" class="p-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg transition-colors flex items-center gap-1.5" title="음성으로 듣기">
+                                <i data-lucide="volume-2" class="w-4 h-4"></i>
+                                <span class="text-xs font-semibold">듣기</span>
+                            </button>
+                            <!-- 복사하기 -->
+                            <button onclick="shareCurrentQuote()" class="p-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg transition-colors" title="문구 복사">
+                                <i data-lucide="copy" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            <!-- 북마크 저장 버튼 -->
+                            <button id="bookmark-btn" onclick="toggleBookmark()" class="p-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg transition-colors" title="내 북마크에 추가">
+                                <i data-lucide="bookmark" class="w-4 h-4"></i>
+                            </button>
+                            <!-- 새로운 명언 뽑기 -->
+                            <button onclick="pickRandomQuote()" class="p-2.5 bg-gradient-to-r from-orange-500 to-pink-500 hover:opacity-90 text-white rounded-lg transition-opacity flex items-center gap-1.5 font-bold" title="다른 명언 보기">
+                                <span class="text-xs">다음 문구</span>
+                                <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 오늘의 소속 맞춤형 마인드 수호 미션 -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4 shadow-xl">
+                <div class="flex items-center justify-between">
+                    <h4 class="font-bold text-slate-200 flex items-center gap-2 text-sm">
+                        <i data-lucide="check-square" class="text-orange-400 w-4 h-4"></i>
+                        오늘의 마인드 수호 미션
+                    </h4>
+                    <span id="mission-completion-tag" class="text-[10px] bg-slate-800 text-slate-400 px-2 py-0.5 rounded-full font-bold">진행 중</span>
+                </div>
+                <div class="space-y-2" id="mission-list-container">
+                    <!-- 미션 목록 주입 -->
+                </div>
+            </div>
+
+            <!-- 오늘 하루 다짐 저널링 작성 구간 -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4 shadow-xl">
+                <h4 class="font-bold text-slate-200 flex items-center gap-2 text-sm">
+                    <i data-lucide="pen-tool" class="text-pink-400 w-4 h-4"></i>
+                    오늘 하루 명언 한 줄 다짐
+                </h4>
+                <div class="space-y-3">
+                    <textarea id="journal-input" placeholder="오늘 받은 영감을 바탕으로 나만의 다짐을 짤막하게 적어보세요. (예: 아자아자! 기죽지 말고 1강 완강하자!)" class="w-full min-h-[80px] bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-slate-200 placeholder:text-slate-600 focus:outline-none focus:border-pink-500 transition-colors resize-none"></textarea>
+                    <div class="flex justify-end">
+                        <button onclick="saveJournal()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5">
+                            <i data-lucide="save" class="w-3.5 h-3.5"></i>
+                            <span>다짐 기록 보관</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 작성했던 오늘 하루 다짐 목록 -->
+                <div class="border-t border-slate-800/80 pt-3 space-y-2">
+                    <h5 class="text-[11px] text-slate-400 font-bold tracking-wider uppercase">보관된 최근 다짐 기록</h5>
+                    <div id="journal-logs-container" class="space-y-2 max-h-[150px] overflow-y-auto custom-scrollbar">
+                        <p class="text-xs text-slate-600 text-center py-2">아직 저장된 다짐이 없습니다.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- [3] 북마크(보관함) 화면 -->
+        <div id="bookmark-view" class="hidden space-y-6">
+            <div class="flex items-center justify-between">
+                <button onclick="goHome()" class="flex items-center gap-1 text-xs text-slate-400 hover:text-orange-400 transition-colors">
+                    <i data-lucide="chevron-left" class="w-4 h-4"></i> 홈으로 돌아가기
+                </button>
+                <span class="text-xs text-slate-500 font-bold"><span id="bookmark-count" class="text-orange-400">0</span>개 보관 중</span>
+            </div>
+
+            <div class="space-y-3">
+                <div class="flex items-center gap-2">
+                    <div class="w-1.5 h-5 bg-orange-500 rounded-full"></div>
+                    <h3 class="text-lg font-bold text-slate-100">내가 담아둔 동기부여 북마크</h3>
+                </div>
+                <p class="text-xs text-slate-400">삶이 고단하거나 갈림길에 섰을 때 언제든지 다시 읽어보며 마인드를 다잡으세요.</p>
+            </div>
+
+            <div id="bookmarks-list-container" class="space-y-3">
+                <!-- 북마크 데이터가 주입됩니다. -->
+            </div>
+        </div>
+
+    </main>
+
+    <!-- 커스텀 알림/안내 메시지 팝업 모달 -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-slate-900 border border-slate-800 px-6 py-3.5 rounded-full shadow-2xl flex items-center gap-2 text-xs font-bold text-slate-200 opacity-0 pointer-events-none transition-all duration-300 z-[9999] max-w-[90%] whitespace-nowrap">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+        <span id="toast-message">북마크에 보관되었습니다.</span>
+    </div>
+
+    <!-- 설정 변경 모달창 -->
+    <div id="settings-modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm hidden items-center justify-center p-4 z-[999]">
+        <div class="bg-slate-900 border border-slate-800 w-full max-w-md rounded-2xl p-6 space-y-5 shadow-2xl relative">
+            <button onclick="closeSettingsModal()" class="absolute top-4 right-4 p-1 hover:bg-slate-800 rounded-lg text-slate-400 transition-colors">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <div class="space-y-1">
+                <h4 class="text-lg font-bold text-slate-100">나의 맞춤 정보 변경</h4>
+                <p class="text-xs text-slate-400">설정에 따라 실시간으로 보여주는 동기부여가 필터링됩니다.</p>
+            </div>
+
+            <div class="space-y-4">
+                <!-- 모달 안 나이 -->
+                <div class="space-y-2">
+                    <label class="block text-xs font-bold text-slate-400">나이대 변경</label>
+                    <div class="grid grid-cols-3 gap-1.5" id="modal-age-container">
+                        <!-- 동적 렌더링 -->
+                    </div>
+                </div>
+
+                <!-- 모달 안 소속 -->
+                <div class="space-y-2">
+                    <label class="block text-xs font-bold text-slate-400">소속 변경</label>
+                    <div class="grid grid-cols-2 gap-1.5" id="modal-occ-container">
+                        <!-- 동적 렌더링 -->
+                    </div>
+                </div>
+
+                <!-- 모달 안 이름 -->
+                <div class="space-y-2">
+                    <label class="block text-xs font-bold text-slate-400">닉네임 변경</label>
+                    <input type="text" id="modal-username-input" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-slate-100 text-xs focus:outline-none focus:border-orange-500">
+                </div>
+            </div>
+
+            <button onclick="applySettings()" class="w-full py-3.5 rounded-xl font-bold text-white gradient-btn text-xs flex items-center justify-center gap-1.5">
+                <i data-lucide="check" class="w-4 h-4"></i>
+                <span>새로운 설정 적용하기</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- 하단 라이센스 푸터 -->
+    <footer class="border-t border-slate-900 bg-slate-950/60 py-4 text-center safe-bottom">
+        <div class="max-w-md mx-auto px-4 space-y-1">
+            <p class="text-[10px] text-slate-500">&copy; 2026 아자아자! (AjaAja). All Rights Reserved.</p>
+            <p class="text-[9px] text-slate-600">본 명언 데이터는 'HS컴퍼니 인생 명언 70가지'의 지혜를 유저 속성에 최적화 매핑하여 구성되었습니다.</p>
+        </div>
+    </footer>
+
+    <!-- 자바스크립트 명언 DB 및 핵심 서비스 로직 -->
+    <script>
+        // --- 70가지 인생 명언 전체 데이터베이스 (속성 매핑 가공 완료) ---
+        const quotesDatabase = [
+            // [도전과 용기에 관한 명언]
+            { id: 1, text: "도중에 포기하지 말라. 최후의 성공을 거둘 때까지 밀고 나가라.", author: "헨리 포드", category: "challenge", keywords: ["공시생", "취준생", "student", "entrepreneur", "examPrep"] },
+            { id: 2, text: "도저히 손댈 수 없는 곤란에 부딪혔다면 과감히 그 속으로 뛰어들라.", author: "키케로", category: "challenge", keywords: ["entrepreneur", "jobseeker", "examPrep", "freelancer"] },
+            { id: 3, text: "영웅이란 보통 사람보다 용기가 더 많은 것이 아니다. 단지 5분만 더 용감할 뿐이다.", author: "에머슨", category: "challenge", keywords: ["examPrep", "student", "jobseeker"] },
+            { id: 4, text: "신은 용기 있는 자를 결코 버리지 않는다.", author: "헬렌 켈러", category: "challenge", keywords: ["jobseeker", "examPrep", "freelancer"] },
+            { id: 5, text: "실패는 성공의 어머니다.", author: "토마스 에디슨", category: "challenge", keywords: ["student", "jobseeker", "entrepreneur"] },
+            { id: 6, text: "넘어지는 것이 실패가 아니다. 넘어진 자리에 그대로 있는 것이 실패다.", author: "소크라테스", category: "challenge", keywords: ["jobseeker", "examPrep", "freelancer"] },
+            { id: 7, text: "불가능이란 노력하지 않는 자의 변명이다.", author: "나폴레옹", category: "challenge", keywords: ["student", "examPrep", "employee"] },
+            { id: 8, text: "폭풍이 나무를 강하게 만든다.", author: "빅토르 위고", category: "challenge", keywords: ["jobseeker", "examPrep", "entrepreneur"] },
+            { id: 9, text: "두려움은 목표를 향해 나아갈 때 사라진다.", author: "링컨", category: "challenge", keywords: ["jobseeker", "entrepreneur", "examPrep"] },
+            { id: 10, text: "당신이 할 수 있다고 믿든 없다고 믿든, 믿는 대로 될 것이다.", author: "헨리 포드", category: "challenge", keywords: ["student", "jobseeker", "examPrep", "entrepreneur", "freelancer", "employee"] },
+
+            // [성공과 노력에 관한 명언]
+            { id: 11, text: "성공의 비결은 단 하나, 잘할 수 있는 일에 광적으로 집중하는 것이다.", author: "미상", category: "success", keywords: ["freelancer", "entrepreneur", "examPrep"] },
+            { id: 12, text: "좋은 성과를 얻으려면 한 걸음 한 걸음이 힘차고 충실해야 한다.", author: "단테", category: "success", keywords: ["student", "examPrep", "jobseeker"] },
+            { id: 13, text: "위대한 사람이 단번에 높은 곳에 오른 것이 아니다. 동료들이 단잠을 잘 때 그는 깨어 일했다.", author: "R. 브라우닝", category: "success", keywords: ["examPrep", "jobseeker", "entrepreneur"] },
+            { id: 14, text: "天才는 1%의 영감과 99%의 노력으로 만들어진다.", author: "에디슨", category: "success", keywords: ["student", "examPrep"] },
+            { id: 15, text: "일하는 시간과 노는 시간을 뚜렷이 구분하라.", author: "벤저민 프랭클린", category: "success", keywords: ["employee", "freelancer", "student"] },
+            { id: 16, text: "피할 수 없으면 즐겨라.", author: "로버트 엘리엇", category: "success", keywords: ["employee", "student"] },
+            { id: 17, text: "인생에서 원하는 것을 얻기 위한 첫 번째 단계는 내가 무엇을 원하는지 결정하는 것이다.", author: "미상", category: "success", keywords: ["jobseeker", "student", "freelancer"] },
+            { id: 18, text: "모든 인생은 실험이다. 더 많이 실험할수록 더 나아진다.", author: "랄프 왈도 에머슨", category: "success", keywords: ["entrepreneur", "freelancer", "jobseeker"] },
+            { id: 19, text: "직업에서 행복을 찾아라. 아니면 행복이 무엇인지 절대 모를 것이다.", author: "엘버트 허버드", category: "success", keywords: ["employee", "freelancer", "jobseeker"] },
+            { id: 20, text: "오늘 할 수 있는 일을 내일로 미루지 마라.", author: "벤저민 프랭클린", category: "success", keywords: ["examPrep", "student"] },
+            { id: 21, text: "높은 산을 만드는 데 최후의 한 광주리의 흙이면 다 되는 것을, 그것을 붓지 않으면 지금까지의 공은 없어진다.", author: "서경", category: "success", keywords: ["examPrep", "jobseeker", "entrepreneur"] },
+            { id: 22, text: "작은 일에 최선을 다하는 습관이 큰일을 이루게 한다.", author: "미상", category: "success", keywords: ["student", "examPrep", "employee"] },
+            { id: 23, text: "성실함이 재능을 이긴다. 재능이 성실함과 만나면 무적이 된다.", author: "미상", category: "success", keywords: ["examPrep", "student", "freelancer"] },
+            { id: 24, text: "처음에는 우리가 습관을 만들지만, 나중에는 습관이 우리를 만든다.", author: "존 드라이든", category: "success", keywords: ["examPrep", "student", "employee", "freelancer"] },
+            { id: 25, text: "목표를 종이에 적어라. 적지 않은 목표는 소원일 뿐이다.", author: "미상", category: "success", keywords: ["jobseeker", "entrepreneur", "examPrep"] },
+
+            // [행복과 삶의 태도에 관한 명언]
+            { id: 26, text: "행복은 습관이다. 그것을 몸에 지녀라.", author: "엘버트 허버드", category: "happiness", keywords: ["employee", "freelancer", "50", "60+"] },
+            { id: 27, text: "행복의 문이 하나 닫히면 다른 문이 열린다. 그러나 우리는 닫힌 문만 바라보다 열린 문을 놓친다.", author: "헬렌 켈러", category: "happiness", keywords: ["jobseeker", "freelancer", "30", "40"] },
+            { id: 28, text: "진정으로 웃으려면 고통을 참아야 하며, 나아가 고통을 즐길 줄 알아야 한다.", author: "찰리 채플린", category: "happiness", keywords: ["entrepreneur", "examPrep", "30", "40"] },
+            { id: 29, text: "인생은 10%의 일어난 일과 90%의 그것에 대한 반응으로 이루어진다.", author: "찰스 스윈돌", category: "happiness", keywords: ["employee", "entrepreneur", "40", "50"] },
+            { id: 30, text: "당신의 행복은 무엇이 당신의 영혼을 노래하게 하는가에 따라 결정된다.", author: "낸시 설리번", category: "happiness", keywords: ["freelancer", "student", "20", "30"] },
+            { id: 31, text: "단순하게 살아라. 현대인은 쓸데없는 절차 때문에 얼마나 복잡한 삶을 사는가.", author: "이드리스 샤흐", category: "happiness", keywords: ["employee", "40", "50", "60+"] },
+            { id: 32, text: "불행을 잊는 가장 좋은 방법은 일에 몰두하는 것이다.", author: "베토벤", category: "happiness", keywords: ["employee", "freelancer", "examPrep"] },
+            { id: 33, text: "오늘 하루를 마치 마지막인 것처럼 살아라.", author: "스티브 잡스", category: "happiness", keywords: ["entrepreneur", "freelancer", "20", "30"] },
+            { id: 34, text: "과거를 바꿀 수는 없지만, 현재를 어떻게 살 것인지는 선택할 수 있다.", author: "미상", category: "happiness", keywords: ["jobseeker", "examPrep", "30", "40", "50"] },
+            { id: 35, text: "지금 이 순간을 사랑하라. 그것이 쌓여 인생이 된다.", author: "미상", category: "happiness", keywords: ["student", "employee", "50", "60+"] },
+
+            // [시간과 현재에 관한 명언]
+            { id: 36, text: "시간을 낭비하지 마라. 시간은 인생을 구성하는 재료이기 때문이다.", author: "벤저민 프랭클린", category: "time", keywords: ["student", "examPrep", "freelancer"] },
+            { id: 37, text: "절대 어제를 후회하지 마라. 인생은 오늘의 내 안에 있고, 내일은 스스로 만드는 것이다.", author: "미상", category: "time", keywords: ["jobseeker", "examPrep", "20", "30"] },
+            { id: 38, text: "눈물과 더불어 빵을 먹어 보지 않은 자는 인생의 참다운 맛을 모른다.", author: "괴테", category: "time", keywords: ["jobseeker", "examPrep", "entrepreneur", "30"] },
+            { id: 39, text: "오늘 심은 씨앗이 내일의 나무가 된다.", author: "HS컴퍼니", category: "time", keywords: ["student", "examPrep", "jobseeker"] },
+            { id: 40, text: "내일이 아닌 오늘이 가장 좋은 시작의 날이다.", author: "미상", category: "time", keywords: ["examPrep", "jobseeker", "student"] },
+            { id: 41, text: "지금 이 순간은 다시 오지 않는다. 충분히 살아라.", author: "미상", category: "time", keywords: ["employee", "freelancer", "40", "50", "60+"] },
+            { id: 42, text: "매 순간을 즐겁고 유용하게 활용하라. 그러면 젊은 날은 유쾌함으로 가득 찰 것이다.", author: "미상", category: "time", keywords: ["student", "10", "20"] },
+            { id: 43, text: "지금 여기에 집중하는 것이 최고의 명상이다.", author: "미상", category: "time", keywords: ["examPrep", "employee", "freelancer"] },
+            { id: 44, text: "미래의 걱정을 미리 당겨서 하지 마라.", author: "미상", category: "time", keywords: ["jobseeker", "examPrep", "30", "40"] },
+            { id: 45, text: "시간은 기다려주지 않는다. 지금 움직여라.", author: "미상", category: "time", keywords: ["entrepreneur", "examPrep", "jobseeker"] },
+
+            // [변화와 성장에 관한 명언]
+            { id: 46, text: "모두가 세상을 변화시키려 하지만, 정작 스스로 변하겠다고 생각하는 사람은 없다.", author: "레오 톨스토이", category: "growth", keywords: ["employee", "entrepreneur", "40", "50"] },
+            { id: 47, text: "네 믿음은 네 생각이 되고, 네 생각은 네 말이 되고, 네 말은 네 행동이 된다. 네 행동은 네 습관이 되고, 네 습관은 네 운명이 된다.", author: "마하트마 간디", category: "growth", keywords: ["student", "examPrep", "jobseeker", "freelancer"] },
+            { id: 48, text: "변화를 두려워하지 마라. 변화하지 않으면 성장도 없다.", author: "미상", category: "growth", keywords: ["entrepreneur", "freelancer", "employee"] },
+            { id: 49, text: "한계는 마음속에만 존재한다.", author: "미상", category: "growth", keywords: ["examPrep", "jobseeker", "entrepreneur"] },
+            { id: 50, text: "어제보다 나은 오늘의 나를 만드는 것이 진정한 성공이다.", author: "미상", category: "growth", keywords: ["student", "examPrep", "freelancer"] },
+            { id: 51, text: "성장은 불편함 속에 있다. 편안함 속에 머물면 변화는 없다.", author: "미상", category: "growth", keywords: ["entrepreneur", "jobseeker", "examPrep"] },
+            { id: 52, text: "실수를 두려워하지 마라. 같은 실수를 두 번 반복하는 것을 두려워하라.", author: "미상", category: "growth", keywords: ["student", "jobseeker", "freelancer"] },
+            { id: 53, text: "나무가 폭풍에 흔들려도 뿌리는 흔들리지 않는다.", author: "미상", category: "growth", keywords: ["jobseeker", "examPrep", "entrepreneur"] },
+            { id: 54, text: "어떤 상황에서도 배울 수 있는 것이 있다.", author: "미상", category: "growth", keywords: ["student", "employee", "freelancer"] },
+            { id: 55, text: "고통은 일시적이지만, 성장은 영원히 남는다.", author: "미상", category: "growth", keywords: ["examPrep", "jobseeker", "entrepreneur"] },
+
+            // [관계와 사람에 관한 명언]
+            { id: 56, text: "노래 부르기를 스스로 즐거워하기 전에는 그대를 기쁘게 해줄 수 없다.", author: "칼릴 지브란", category: "relationship", keywords: ["freelancer", "50", "60+"] },
+            { id: 57, text: "상대방을 판단하는 가장 큰 기준은 아이러니하게도 그날의 내 기분이다.", author: "미상", category: "relationship", keywords: ["employee", "freelancer", "30", "40"] },
+            { id: 58, text: "진정한 친구는 거울이 아니라 창문이다. 나 자신이 아닌 세상을 보게 해준다.", author: "미상", category: "relationship", keywords: ["student", "10", "20"] },
+            { id: 59, text: "사람을 얻는 자가 세상을 얻는다.", author: "미상", category: "relationship", keywords: ["entrepreneur", "employee", "30", "40", "50"] },
+            { id: 60, text: "말 한마디가 천 냥 빚을 갚는다.", author: "한국 속담", category: "relationship", keywords: ["student", "employee", "10", "20", "30", "40"] },
+            { id: 61, text: "인간은 혼자 위대해질 수 없다. 누군가의 어깨 위에 서 있을 뿐이다.", author: "미상", category: "relationship", keywords: ["entrepreneur", "employee", "40", "50"] },
+            { id: 62, text: "줄 수 있을 때 베풀어라. 받을 때가 오면 자연히 온다.", author: "미상", category: "relationship", keywords: ["50", "60+", "employee"] },
+            { id: 63, text: "경청은 가장 강력한 설득이다.", author: "미상", category: "relationship", keywords: ["entrepreneur", "employee", "30", "40", "50"] },
+            { id: 64, text: "좋은 사람 곁에 있으면 나도 좋은 사람이 된다.", author: "미상", category: "relationship", keywords: ["student", "jobseeker", "10", "20", "30"] },
+            { id: 65, text: "용서는 상대를 위한 것이 아니라 나 자신을 위한 것이다.", author: "미상", category: "relationship", keywords: ["employee", "40", "50", "60+"] },
+
+            // [자기 자신에 관한 명언]
+            { id: 66, text: "인생이란 알고 보면 자기 자신과의 싸움이다.", author: "레오 톨스토이", category: "self", keywords: ["examPrep", "jobseeker", "student"] },
+            { id: 67, text: "당신이 인생의 주인공이라는 사실을 잊지 마라.", author: "바바라 홀", category: "self", keywords: ["jobseeker", "student", "freelancer"] },
+            { id: 68, text: "자연 속에 갖가지 나무와 풀이 자라듯, 사람에게도 여러 가지 재능이 있다.", author: "미상", category: "self", keywords: ["student", "jobseeker", "freelancer"] },
+            { id: 69, text: "남과 비교하는 순간 불행이 시작된다. 어제의 나와 비교하라.", author: "미상", category: "self", keywords: ["jobseeker", "examPrep", "student", "employee"] },
+            { id: 70, text: "자신을 믿는 자만이 다른 사람에게도 진실할 수 있다.", author: "프리드리히 실러", category: "self", keywords: ["freelancer", "jobseeker", "examPrep", "entrepreneur"] }
+        ];
+
+        // --- 소속군에 따른 한글 치환 ---
+        const occupationMap = {
+            student: "학습에 몰두 중인 학생",
+            jobseeker: "간절히 꿈을 좇는 취준생",
+            examPrep: "치열하게 인내하는 공시생/수험생",
+            employee: "매일 성장하는 멋진 직장인",
+            entrepreneur: "세상을 혁신해 가는 사업가",
+            freelancer: "자신만의 길을 걷는 프리랜서"
+        };
+
+        // --- 카테고리 한글 치환 ---
+        const categoryMap = {
+            challenge: "도전과 용기 ⚡",
+            success: "성공과 노력 🔥",
+            happiness: "행복과 삶의 태도 🍀",
+            time: "시간과 현재 ⏳",
+            growth: "변화와 성장 🌱",
+            relationship: "관계와 사람 🤝",
+            self: "자기 자신과의 승부 👤"
+        };
+
+        // --- 소속군 전용 매일의 마인드 수호 미션 템플릿 ---
+        const dailyMissions = {
+            student: [
+                "오늘 계획한 교과서/문제집 분량 밀리지 않고 완료하기",
+                "스마트폰 1시간 동안 무음으로 금지하고 초집중해보기",
+                "어려운 개념이나 수학 공식 1가지 정독하고 완전히 내 것으로 만들기"
+            ],
+            jobseeker: [
+                "내가 가지고 있는 강점 3가지를 종이에 적어보고 스스로 소리 내어 말해보기",
+                "가고 싶은 기업 채용공고 1곳 이상 꼼꼼히 살펴보고 이력서 다듬기",
+                "탈락과 실패에 위축되지 않고 어제의 나보다 한 걸음 나아가기"
+            ],
+            examPrep: [
+                "고독함과 외로움에 타협하지 않고 계획한 인강/독서실 시간 완수하기",
+                "틀렸던 기출 오답노트 딱 3문항 다시 보며 구조 이해하기",
+                "수면 패턴 조절을 위해 오늘 밤 스트레칭 10분 하고 누워 쉬기"
+            ],
+            employee: [
+                "업무 중 다소 복잡한 일이 발생해도 미소 잃지 않고 침착하게 대응하기",
+                "퇴근 후 30분은 온전히 내 자기계발(책, 기사 읽기, 자격증)에 할애하기",
+                "동료의 사소한 장점이나 감사한 점 1가지를 직접 전달하기"
+            ],
+            entrepreneur: [
+                "오늘 만나는 팀원 또는 파트너의 말을 선입견 없이 3분 이상 진정성 있게 경청하기",
+                "당장의 위기에 불안해하지 않고, 사업의 궁극적 방향성(비전) 일지에 기록하기",
+                "불필요하거나 비효율적인 비즈니스 업무 단계 중 1가지 대폭 덜어내기"
+            ],
+            freelancer: [
+                "일하는 시간과 쉬는 시간의 타임라인을 명확하게 분리해서 운영해보기",
+                "나의 작업물 단가 및 포트폴리오를 향상하기 위한 자기 투자 1가지 하기",
+                "스스로의 업무 성과에 대해 자책하지 말고 진심으로 자축해주기"
+            ]
+        };
+
+        // --- 애플리케이션 상태 전역 변수 ---
+        let userProfile = {
+            age: '',
+            occupation: '',
+            username: ''
+        };
+        let currentQuote = null;
+        let bookmarkedQuoteIds = [];
+        let dailyMissionsStatus = [false, false, false];
+
+        // --- 초기 기동 함수 ---
+        window.onload = function() {
+            loadSavedData();
+            lucide.createIcons();
+            
+            if (userProfile.age && userProfile.occupation) {
+                renderHome();
+            } else {
+                renderOnboarding();
+            }
+        };
+
+        // --- 데이터 로드 & 세이브 ---
+        function loadSavedData() {
+            const savedProfile = localStorage.getItem('aja_user_profile');
+            if (savedProfile) {
+                userProfile = JSON.parse(savedProfile);
+            }
+            const savedBookmarks = localStorage.getItem('aja_user_bookmarks');
+            if (savedBookmarks) {
+                bookmarkedQuoteIds = JSON.parse(savedBookmarks);
+            }
+            
+            const todayStr = new Date().toDateString();
+            const savedMissionDate = localStorage.getItem('aja_mission_date');
+            if (savedMissionDate === todayStr) {
+                const savedMissions = localStorage.getItem('aja_missions');
+                if (savedMissions) {
+                    dailyMissionsStatus = JSON.parse(savedMissions);
+                }
+            } else {
+                localStorage.setItem('aja_mission_date', todayStr);
+                localStorage.setItem('aja_missions', JSON.stringify([false, false, false]));
+                dailyMissionsStatus = [false, false, false];
+            }
+        }
+
+        // --- 화면 토글 라우팅 ---
+        function renderOnboarding() {
+            document.getElementById('onboarding-view').classList.remove('hidden');
+            document.getElementById('home-view').classList.add('hidden');
+            document.getElementById('bookmark-view').classList.add('hidden');
+            
+            resetSelectionStyles('age-btn');
+            resetSelectionStyles('occ-btn');
+        }
+
+        function renderHome() {
+            document.getElementById('onboarding-view').classList.add('hidden');
+            document.getElementById('home-view').classList.remove('hidden');
+            document.getElementById('bookmark-view').classList.add('hidden');
+
+            document.getElementById('user-display-name').innerText = userProfile.username || '아자맨';
+            document.getElementById('user-display-tag').innerText = `${userProfile.age}대 · ${occupationMap[userProfile.occupation] || '일상을 살아가는 현대인'}`;
+
+            if (!currentQuote) {
+                pickRandomQuote();
+            } else {
+                renderQuoteCard(currentQuote);
+            }
+
+            renderMissions();
+            renderJournalLogs();
+            lucide.createIcons();
+        }
+
+        function goHome() {
+            if (userProfile.age && userProfile.occupation) {
+                renderHome();
+            } else {
+                renderOnboarding();
+            }
+        }
+
+        // --- 온보딩 설정 제어 ---
+        function selectAge(ageVal) {
+            userProfile.age = ageVal;
+            const buttons = document.querySelectorAll('.age-btn');
+            buttons.forEach(btn => {
+                if (btn.innerText.includes(ageVal)) {
+                    btn.className = "age-btn py-3 px-2 rounded-xl border-2 border-orange-500 bg-orange-500/10 text-orange-400 text-sm font-bold transition-all shadow-md shadow-orange-500/10";
+                } else {
+                    btn.className = "age-btn py-3 px-2 rounded-xl border border-slate-800 bg-slate-950 text-slate-400 hover:border-orange-500/40 text-sm font-medium transition-all";
+                }
+            });
+        }
+
+        function selectOccupation(occVal) {
+            userProfile.occupation = occVal;
+            const buttons = document.querySelectorAll('.occ-btn');
+            const targetText = occVal === 'student' ? '학생' : 
+                               occVal === 'jobseeker' ? '취준생' : 
+                               occVal === 'examPrep' ? '공시생' : 
+                               occVal === 'employee' ? '직장인' : 
+                               occVal === 'entrepreneur' ? '사업가' : '프리랜서';
+
+            buttons.forEach(btn => {
+                if (btn.innerText.includes(targetText)) {
+                    btn.className = "occ-btn py-3 px-3 rounded-xl border-2 border-pink-500 bg-pink-500/10 text-pink-400 text-sm font-bold transition-all shadow-md shadow-pink-500/10 flex items-center justify-center gap-1.5";
+                } else {
+                    btn.className = "occ-btn py-3 px-3 rounded-xl border border-slate-800 bg-slate-950 text-slate-400 hover:border-pink-500/40 text-sm font-medium transition-all flex items-center justify-center gap-1.5";
+                }
+            });
+        }
+
+        function resetSelectionStyles(className) {
+            const buttons = document.querySelectorAll(`.${className}`);
+            buttons.forEach(btn => {
+                btn.className = "py-3 px-2 rounded-xl border border-slate-800 bg-slate-950 text-slate-400 hover:border-orange-500/40 text-sm font-medium transition-all";
+                if (className === 'occ-btn') {
+                    btn.className = "py-3 px-3 rounded-xl border border-slate-800 bg-slate-950 text-slate-400 hover:border-pink-500/40 text-sm font-medium transition-all flex items-center justify-center gap-1.5";
+                }
+            });
+        }
+
+        function saveUserProfile() {
+            if (!userProfile.age) {
+                showToast("나이대를 선택해주세요!");
+                return;
+            }
+            if (!userProfile.occupation) {
+                showToast("현재 소속을 선택해주세요!");
+                return;
+            }
+            const nameInput = document.getElementById('username-input').value.trim();
+            userProfile.username = nameInput || '아자맨';
+
+            localStorage.setItem('aja_user_profile', JSON.stringify(userProfile));
+            pickRandomQuote();
+            renderHome();
+            showToast("환영합니다! 맞춤 설정이 저장되었습니다.");
+        }
+
+        // --- 개인화 알고리즘 기반 맞춤형 명언 매핑 및 출력 ---
+        function pickRandomQuote() {
+            let filtered = quotesDatabase.filter(q => {
+                return q.keywords.includes(userProfile.occupation) || q.keywords.includes(userProfile.age);
+            });
+
+            if (filtered.length === 0) {
+                filtered = quotesDatabase;
+            }
+
+            const randomIndex = Math.floor(Math.random() * filtered.length);
+            const selected = filtered[randomIndex];
+            
+            currentQuote = selected;
+            renderQuoteCard(selected);
+        }
+
+        function renderQuoteCard(quote) {
+            if (!quote) return;
+            document.getElementById('quote-text').innerText = `"${quote.text}"`;
+            document.getElementById('quote-author').querySelector('span').innerText = quote.author;
+            document.getElementById('quote-category-tag').innerText = categoryMap[quote.category] || "오늘의 명언";
+
+            const advice = generateCustomAdvice(quote, userProfile.occupation, userProfile.age);
+            document.getElementById('quote-custom-advice').innerText = advice;
+            document.getElementById('quote-custom-advice-title').innerText = `${occupationMap[userProfile.occupation]}님을 위한 아자아자 한마디`;
+
+            const bookmarkBtn = document.getElementById('bookmark-btn');
+            if (bookmarkedQuoteIds.includes(quote.id)) {
+                bookmarkBtn.innerHTML = `<i data-lucide="bookmark-check" class="w-4 h-4 text-orange-400"></i>`;
+                bookmarkBtn.className = "p-2.5 bg-orange-500/10 border border-orange-500/30 text-orange-400 rounded-lg transition-colors";
+            } else {
+                bookmarkBtn.innerHTML = `<i data-lucide="bookmark" class="w-4 h-4 text-slate-300"></i>`;
+                bookmarkBtn.className = "p-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg transition-colors";
+            }
+            lucide.createIcons();
+        }
+
+        function generateCustomAdvice(quote, occupation, age) {
+            let userTag = '';
+            switch(occupation) {
+                case 'student': userTag = "공부에 지쳐 학업 스트레스가 심한 지금이 무척 무겁겠지만, "; break;
+                case 'jobseeker': userTag = "서류나 면접 결과 때문에 자존감이 요동치고 위축되어 있겠지만, "; break;
+                case 'examPrep': userTag = "인강과 문제풀이, 독서실의 고독함 속에서 끝없는 터널을 걷고 있겠지만, "; break;
+                case 'employee': userTag = "반복되는 직장 생활 속 번아웃과 업무 부담으로 에너지가 방전되었겠지만, "; break;
+                case 'entrepreneur': userTag = "매 순간 선택해야 하는 외로운 대표로서의 압박감이 어깨를 짓누르겠지만, "; break;
+                case 'freelancer': userTag = "불안정한 일감 확보와 나만의 정체성을 개척하는 고뇌가 크겠지만, "; break;
+                default: userTag = "매일 반복되는 일상 속에서 힘에 부치고 지칠 때가 많겠지만, ";
+            }
+
+            let categoryAdvice = '';
+            switch(quote.category) {
+                case 'challenge':
+                    categoryAdvice = `"${quote.author}"의 말처럼 포기하지 않고 던지는 아주 작은 한 걸음이 위대한 반전의 씨앗이 됩니다. 과감하게 돌파해보세요.`;
+                    break;
+                case 'success':
+                    categoryAdvice = `남들이 깊이 잠들거나 타협할 때 아주 조금씩 축적하는 1%의 노력과 밀도 있는 집중이 종국에는 압도적인 차이와 승리를 만들어낼 것입니다.`;
+                    break;
+                case 'happiness':
+                    categoryAdvice = `행복은 멀리 있지 않고, 오늘의 시련 속에서도 긍정적인 면에 마음의 다이얼을 맞추고 반응하는 당신의 건강한 태도 습관에서 시작됩니다.`;
+                    break;
+                case 'time':
+                    categoryAdvice = `지나간 과거의 실패와 후회에 고착되어 오늘이라는 소중한 빵을 놓치지 마세요. 지금 행동하는 이 이순간이야말로 가장 기적 같은 출발선입니다.`;
+                    break;
+                case 'growth':
+                    categoryAdvice = `불편함과 폭풍 속에서 뿌리가 흔들릴 때가 바로 비약적으로 성장하는 순간입니다. 어제보다 딱 반 걸음만 더 나아가는 것에 집중해보는 건 어떨까요?`;
+                    break;
+                case 'relationship':
+                    categoryAdvice = `주변의 소음이나 타인의 시선에 상처받지 마세요. 내 마음의 주파수가 맑아질 때 비로소 진정으로 나를 도울 귀인들과의 관계도 평안해집니다.`;
+                    break;
+                case 'self':
+                    categoryAdvice = `남들의 화려한 포장지와 비교하는 순간 영혼의 가뭄이 찾아옵니다. 당신의 속도대로, 어제보다 조금 더 신중하고 단단해진 스스로를 믿고 주도성을 꽉 쥐세요.`;
+                    break;
+            }
+
+            return `${userTag}${categoryAdvice} 오늘도 아자아자!`;
+        }
+
+        // --- 오디오 TTS 서비스 ---
+        function speakCurrentQuote() {
+            if (!currentQuote) return;
+            const ttsBtn = document.getElementById('tts-btn');
+            
+            if (window.speechSynthesis.speaking) {
+                window.speechSynthesis.cancel();
+                ttsBtn.innerHTML = `<i data-lucide="volume-2" class="w-4 h-4"></i><span class="text-xs font-semibold">듣기</span>`;
+                lucide.createIcons();
+                showToast("음성 낭독을 중단했습니다.");
+                return;
+            }
+
+            const cleanText = currentQuote.text.replace(/—/g, ' ');
+            const authorText = `작성자 ${currentQuote.author}`;
+            const utterance = new SpeechSynthesisUtterance(`${cleanText} ... ${authorText}`);
+            
+            utterance.lang = 'ko-KR';
+            utterance.rate = 1.0;
+            utterance.pitch = 1.0;
+
+            utterance.onstart = function() {
+                ttsBtn.innerHTML = `<i data-lucide="square" class="w-4 h-4 text-orange-400"></i><span class="text-xs font-semibold text-orange-400">정지</span>`;
+                lucide.createIcons();
+            };
+
+            utterance.onend = function() {
+                ttsBtn.innerHTML = `<i data-lucide="volume-2" class="w-4 h-4"></i><span class="text-xs font-semibold">듣기</span>`;
+                lucide.createIcons();
+            };
+
+            window.speechSynthesis.speak(utterance);
+        }
+
+        // --- 클립보드 복사 기능 (iframe 보안 우회 방식 적용) ---
+        function shareCurrentQuote() {
+            if (!currentQuote) return;
+            const textToCopy = `[아자아자!] 오늘의 맞춤형 명언\n\n"${currentQuote.text}"\n- ${currentQuote.author}\n\n매일 아침 나만을 위한 동기부여 명언 앱 '아자아자!'`;
+            
+            const tempTextArea = document.createElement("textarea");
+            tempTextArea.value = textToCopy;
+            document.body.appendChild(tempTextArea);
+            tempTextArea.select();
+            
+            try {
+                document.execCommand('copy');
+                showToast("명언 글귀가 클립보드에 복사되었습니다! 🎉");
+            } catch (err) {
+                showToast("복사에 실패했습니다. 명언을 직접 길게 눌러 복사해 보세요.");
+            }
+            
+            document.body.removeChild(tempTextArea);
+        }
+
+        // --- 북마크 토글 ---
+        function toggleBookmark() {
+            if (!currentQuote) return;
+            const index = bookmarkedQuoteIds.indexOf(currentQuote.id);
+            if (index > -1) {
+                bookmarkedQuoteIds.splice(index, 1);
+                showToast("북마크에서 제거되었습니다.");
+            } else {
+                bookmarkedQuoteIds.push(currentQuote.id);
+                showToast("북마크에 안전하게 보관되었습니다! 🧡");
+            }
+
+            localStorage.setItem('aja_user_bookmarks', JSON.stringify(bookmarkedQuoteIds));
+            renderQuoteCard(currentQuote);
+        }
+
+        // --- 북마크 화면 노출 및 목록 렌더링 ---
+        function showBookmarks() {
+            document.getElementById('onboarding-view').classList.add('hidden');
+            document.getElementById('home-view').classList.add('hidden');
+            document.getElementById('bookmark-view').classList.remove('hidden');
+
+            document.getElementById('bookmark-count').innerText = bookmarkedQuoteIds.length;
+
+            const container = document.getElementById('bookmarks-list-container');
+            container.innerHTML = '';
+
+            if (bookmarkedQuoteIds.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-8 text-center space-y-3">
+                        <div class="w-12 h-12 rounded-full bg-slate-800 flex items-center justify-center text-slate-500 mx-auto">
+                            <i data-lucide="bookmark-x" class="w-6 h-6"></i>
+                        </div>
+                        <p class="text-sm text-slate-400 font-medium">아직 마음에 와닿은 명언을 저장하지 않았네요.</p>
+                        <button onclick="goHome()" class="px-4 py-2 bg-gradient-to-r from-orange-500 to-pink-500 text-white rounded-lg text-xs font-bold transition-opacity hover:opacity-95">명언 큐레이션 받으러 가기</button>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            const reversedIds = [...bookmarkedQuoteIds].reverse();
+            reversedIds.forEach(id => {
+                const quote = quotesDatabase.find(q => q.id === id);
+                if (quote) {
+                    const card = document.createElement('div');
+                    card.className = "bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-3 relative group";
+                    card.innerHTML = `
+                        <div class="absolute top-4 right-4 flex items-center gap-2">
+                            <span class="text-[9px] uppercase font-bold tracking-widest text-slate-500 bg-slate-800 px-1.5 py-0.5 rounded">${categoryMap[quote.category].split(' ')[0]}</span>
+                            <button onclick="deleteBookmark(${quote.id})" class="text-slate-500 hover:text-rose-500 transition-colors" title="삭제">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                        <p class="text-sm font-bold text-slate-100 leading-relaxed pr-16">"${quote.text}"</p>
+                        <div class="flex items-center justify-between pt-1 border-t border-slate-800/60 text-xs">
+                            <span class="text-slate-400 font-semibold">— ${quote.author}</span>
+                            <button onclick="quickSelectQuote(${quote.id})" class="text-xs text-orange-400 hover:underline flex items-center gap-0.5">
+                                <span>메인카드로 적용</span>
+                                <i data-lucide="arrow-up-right" class="w-3 h-3"></i>
+                            </button>
+                        </div>
+                    `;
+                    container.appendChild(card);
+                }
+            });
+            lucide.createIcons();
+        }
+
+        function deleteBookmark(id) {
+            bookmarkedQuoteIds = bookmarkedQuoteIds.filter(bId => bId !== id);
+            localStorage.setItem('aja_user_bookmarks', JSON.stringify(bookmarkedQuoteIds));
+            showBookmarks();
+            showToast("북마크가 삭제되었습니다.");
+        }
+
+        function quickSelectQuote(id) {
+            const quote = quotesDatabase.find(q => q.id === id);
+            if (quote) {
+                currentQuote = quote;
+                renderHome();
+                showToast("명언이 메인 보드에 로드되었습니다.");
+            }
+        }
+
+        // --- 소속 맞춤형 일일 미션 리스트 렌더링 및 진행 ---
+        function renderMissions() {
+            const container = document.getElementById('mission-list-container');
+            container.innerHTML = '';
+            
+            const missions = dailyMissions[userProfile.occupation] || dailyMissions['student'];
+            
+            missions.forEach((mission, idx) => {
+                const isCompleted = dailyMissionsStatus[idx];
+                const item = document.createElement('div');
+                item.className = `flex items-center justify-between p-3.5 rounded-xl border transition-all cursor-pointer ${
+                    isCompleted 
+                        ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400' 
+                        : 'bg-slate-950 border-slate-800/80 text-slate-300 hover:border-slate-700'
+                }`;
+                item.setAttribute('onclick', `toggleMission(${idx})`);
+                
+                item.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <div class="w-5 h-5 rounded-md flex items-center justify-center ${
+                            isCompleted ? 'bg-emerald-500 text-slate-950' : 'border-2 border-slate-700'
+                        }">
+                            ${isCompleted ? '<i data-lucide="check" class="w-3.5 h-3.5 font-black"></i>' : ''}
+                        </div>
+                        <span class="text-xs font-semibold ${isCompleted ? 'line-through opacity-80' : ''}">${mission}</span>
+                    </div>
+                    <span class="text-[10px] font-bold uppercase tracking-wider ${isCompleted ? 'text-emerald-400' : 'text-slate-500'}">
+                        ${isCompleted ? '완료' : '미달성'}
+                    </span>
+                `;
+                container.appendChild(item);
+            });
+
+            updateMissionSummary();
+        }
+
+        function toggleMission(index) {
+            dailyMissionsStatus[index] = !dailyMissionsStatus[index];
+            localStorage.setItem('aja_missions', JSON.stringify(dailyMissionsStatus));
+            renderMissions();
+            
+            if (dailyMissionsStatus[index]) {
+                showToast("미션 완료! 스스로를 무한 칭찬해 주세요. 🌟");
+            }
+        }
+
+        function updateMissionSummary() {
+            const completedCount = dailyMissionsStatus.filter(Boolean).length;
+            const totalCount = dailyMissionsStatus.length;
+            const tag = document.getElementById('mission-completion-tag');
+            
+            if (completedCount === totalCount) {
+                tag.innerText = "⭐ 올클리어! 완벽한 하루";
+                tag.className = "text-[10px] bg-emerald-500 text-slate-950 px-2 py-0.5 rounded-full font-black animate-bounce";
+            } else {
+                tag.innerText = `오늘의 성취 (${completedCount}/${totalCount})`;
+                tag.className = "text-[10px] bg-slate-800 text-slate-400 px-2 py-0.5 rounded-full font-bold";
+            }
+        }
+
+        // --- 다짐 저널링 시스템 ---
+        function saveJournal() {
+            const input = document.getElementById('journal-input');
+            const content = input.value.trim();
+            if (!content) {
+                showToast("다짐 내용을 입력해주세요!");
+                return;
+            }
+
+            const newLog = {
+                id: Date.now(),
+                date: new Date().toLocaleDateString('ko-KR', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }),
+                content: content,
+                quoteAuthor: currentQuote ? currentQuote.author : '명언'
+            };
+
+            let logs = [];
+            const savedLogs = localStorage.getItem('aja_journal_logs');
+            if (savedLogs) {
+                logs = JSON.parse(savedLogs);
+            }
+
+            logs.unshift(newLog);
+            
+            if (logs.length > 20) {
+                logs.pop();
+            }
+
+            localStorage.setItem('aja_journal_logs', JSON.stringify(logs));
+            input.value = '';
+            renderJournalLogs();
+            showToast("다짐 기록이 보존되었습니다. 나를 이기는 습관! 💪");
+        }
+
+        function renderJournalLogs() {
+            const container = document.getElementById('journal-logs-container');
+            container.innerHTML = '';
+
+            const savedLogs = localStorage.getItem('aja_journal_logs');
+            if (!savedLogs || JSON.parse(savedLogs).length === 0) {
+                container.innerHTML = `<p class="text-xs text-slate-600 text-center py-4">저장된 다짐 일기가 없습니다.<br>오늘 명언을 읽고 첫 다짐을 적어보세요.</p>`;
+                return;
+            }
+
+            const logs = JSON.parse(savedLogs);
+            logs.forEach(log => {
+                const logCard = document.createElement('div');
+                logCard.className = "bg-slate-950 border border-slate-800/60 rounded-xl p-3 space-y-1 text-xs relative group";
+                logCard.innerHTML = `
+                    <div class="flex items-center justify-between text-[10px] text-slate-500">
+                        <span>${log.date} · ${log.quoteAuthor}의 글귀를 보고</span>
+                        <button onclick="deleteJournalLog(${log.id})" class="opacity-0 group-hover:opacity-100 text-rose-500 transition-opacity hover:underline" title="다짐 기록 삭제">삭제</button>
+                    </div>
+                    <p class="text-slate-200 leading-relaxed font-medium break-all select-all">${log.content}</p>
+                `;
+                container.appendChild(logCard);
+            });
+        }
+
+        function deleteJournalLog(id) {
+            const savedLogs = localStorage.getItem('aja_journal_logs');
+            if (savedLogs) {
+                let logs = JSON.parse(savedLogs);
+                logs = logs.filter(log => log.id !== id);
+                localStorage.setItem('aja_journal_logs', JSON.stringify(logs));
+                renderJournalLogs();
+                showToast("기록이 성공적으로 삭제되었습니다.");
+            }
+        }
+
+        // --- 개인 정보 수정 모달창 제어 ---
+        function openSettingsModal() {
+            const modal = document.getElementById('settings-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            const ageContainer = document.getElementById('modal-age-container');
+            ageContainer.innerHTML = '';
+            const ages = ['10', '20', '30', '40', '50', '60+'];
+            ages.forEach(age => {
+                const isSelected = userProfile.age === age;
+                ageContainer.innerHTML += `
+                    <button type="button" onclick="modalSelectAge('${age}')" id="modal-age-${age}" class="modal-age-btn py-2 text-xs rounded-lg border transition-all ${
+                        isSelected 
+                            ? 'border-orange-500 bg-orange-500/10 text-orange-400 font-bold' 
+                            : 'border-slate-800 bg-slate-950 text-slate-400'
+                    }">${age}대</button>
+                `;
+            });
+
+            const occContainer = document.getElementById('modal-occ-container');
+            occContainer.innerHTML = '';
+            const occupations = [
+                { key: 'student', label: '👨‍🎓 학생' },
+                { key: 'jobseeker', label: '💼 취준생' },
+                { key: 'examPrep', label: '📝 공시생' },
+                { key: 'employee', label: '🏢 직장인' },
+                { key: 'entrepreneur', label: '🚀 사업가' },
+                { key: 'freelancer', label: '🎨 프리랜서/기타' }
+            ];
+            occupations.forEach(occ => {
+                const isSelected = userProfile.occupation === occ.key;
+                occContainer.innerHTML += `
+                    <button type="button" onclick="modalSelectOcc('${occ.key}')" id="modal-occ-${occ.key}" class="modal-occ-btn py-2 text-xs rounded-lg border transition-all ${
+                        isSelected 
+                            ? 'border-pink-500 bg-pink-500/10 text-pink-400 font-bold' 
+                            : 'border-slate-800 bg-slate-950 text-slate-400'
+                    }">${occ.label}</button>
+                `;
+            });
+
+            document.getElementById('modal-username-input').value = userProfile.username;
+            tempModalAge = userProfile.age;
+            tempModalOcc = userProfile.occupation;
+        }
+
+        function closeSettingsModal() {
+            const modal = document.getElementById('settings-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        let tempModalAge = '';
+        let tempModalOcc = '';
+
+        function modalSelectAge(age) {
+            tempModalAge = age;
+            const buttons = document.querySelectorAll('.modal-age-btn');
+            buttons.forEach(btn => {
+                if (btn.id === `modal-age-${age}`) {
+                    btn.className = "modal-age-btn py-2 text-xs rounded-lg border-2 border-orange-500 bg-orange-500/10 text-orange-400 font-bold transition-all";
+                } else {
+                    btn.className = "modal-age-btn py-2 text-xs rounded-lg border border-slate-800 bg-slate-950 text-slate-400 transition-all";
+                }
+            });
+        }
+
+        function modalSelectOcc(occ) {
+            tempModalOcc = occ;
+            const buttons = document.querySelectorAll('.modal-occ-btn');
+            buttons.forEach(btn => {
+                if (btn.id === `modal-occ-${occ}`) {
+                    btn.className = "modal-occ-btn py-2 text-xs rounded-lg border-2 border-pink-500 bg-pink-500/10 text-pink-400 font-bold transition-all";
+                } else {
+                    btn.className = "modal-occ-btn py-2 text-xs rounded-lg border border-slate-800 bg-slate-950 text-slate-400 transition-all";
+                }
+            });
+        }
+
+        function applySettings() {
+            if (tempModalAge) userProfile.age = tempModalAge;
+            if (tempModalOcc) userProfile.occupation = tempModalOcc;
+            userProfile.username = document.getElementById('modal-username-input').value.trim() || '아자맨';
+
+            localStorage.setItem('aja_user_profile', JSON.stringify(userProfile));
+            
+            renderHome();
+            pickRandomQuote();
+            closeSettingsModal();
+            showToast("맞춤 정보가 새로 갱신되었습니다!");
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-message');
+            
+            toastMsg.innerText = message;
+            toast.style.opacity = '1';
+            toast.style.bottom = '32px';
+            toast.style.pointerEvents = 'auto';
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.bottom = '24px';
+                toast.style.pointerEvents = 'none';
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
